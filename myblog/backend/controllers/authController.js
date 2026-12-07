@@ -1,30 +1,37 @@
 import User from "../models/userModel.js";
 import jwt from "jsonwebtoken";
-// Fallback secret for dev/test
+
 const JWT_FALLBACK_SECRET = "insecure-test-secret";
-// Generate JWT token
+
 const generateToken = (id, role) => {
     const secret = process.env.JWT_SECRET || JWT_FALLBACK_SECRET;
     return jwt.sign({ id, role }, secret, { expiresIn: "30d" });
 };
-// REGISTER
+
 export const register = async (req, res) => {
     try {
         const { username, email, password, role } = req.body;
+
         if (!username || !email || !password) {
             return res.status(400).json({ message: "All fields are required" });
         }
+
         const normalizedEmail = email.trim().toLowerCase();
+
         const exists = await User.findOne({ email: normalizedEmail });
         if (exists) return res.status(409).json({ message: "Email already registered" });
+
         const newUser = new User({
             username: username.trim(),
             email: normalizedEmail,
             password: password.trim(),
-            role: role || "user", // default role is "user"
+            role: role || "user",
         });
+
         await newUser.save();
+
         const token = generateToken(newUser._id, newUser.role);
+
         return res.status(201).json({
             message: `User registered successfully as ${newUser.role}`,
             token,
@@ -39,18 +46,23 @@ export const register = async (req, res) => {
         return res.status(500).json({ error: "Registration failed", details: err.message });
     }
 };
-// LOGIN
+
 export const login = async (req, res) => {
     try {
         const { email, password } = req.body;
+
         if (!email || !password)
             return res.status(400).json({ message: "Email and password required" });
+
         const normalizedEmail = email.trim().toLowerCase();
+
         const user = await User.findOne({ email: normalizedEmail });
         if (!user || user.password !== password.trim()) {
             return res.status(401).json({ message: "Invalid email or password" });
         }
+
         const token = generateToken(user._id, user.role);
+
         return res.status(200).json({
             message: "Login successful",
             token,
@@ -64,4 +76,4 @@ export const login = async (req, res) => {
     } catch (err) {
         return res.status(500).json({ error: "Login failed", details: err.message });
     }
-}
+};

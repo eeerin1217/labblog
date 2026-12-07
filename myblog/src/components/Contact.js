@@ -1,4 +1,3 @@
-
 export default function Contact() {
     return (
         <div className="container mt-4">

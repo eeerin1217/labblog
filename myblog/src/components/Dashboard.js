@@ -1,4 +1,3 @@
-
 import React from "react";
 
 export default function Dashboard() {
@@ -16,12 +15,8 @@ export default function Dashboard() {
     return (
         <div className="container mt-4">
             <h2>Admin Dashboard</h2>
-            <p>
-                Welcome back, <strong>{user.username}</strong>!
-            </p>
-            <p>
-                Here you can manage posts and users (future feature).
-            </p>
+            <p>Welcome back, <strong>{user.username}</strong>!</p>
+            <p>Here you can manage posts and users (future feature).</p>
         </div>
     );
 }

@@ -1,58 +1,69 @@
-// src/pages/admin/CreatePostPage.js
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 const API_URL = "http://localhost:5000/api/blog";
+
 export default function CreatePostPage() {
     const [formData, setFormData] = useState({
-        title: '',
-        content: '',
-        author: 'Admin'
+        title: "",
+        content: "",
+        author: "Admin",
     });
     const [error, setError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const navigate = useNavigate();
+
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData((prev) => ({ ...prev, [name]: value }));
     };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError(null);
+
         if (submitting) return;
         setSubmitting(true);
+
         try {
-            const token = sessionStorage.getItem('token');
+            const token = sessionStorage.getItem("token");
             if (!token) {
                 throw new Error("User token not found. Please log in.");
             }
+
             const response = await fetch(API_URL, {
-                method: 'POST',
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(formData),
             });
+
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to create post on server.');
+                throw new Error(errorData.message || "Failed to create post on server.");
             }
+
             alert("Post created successfully!");
-            navigate('/admin/posts/list');
+            navigate("/admin/posts/list");
         } catch (err) {
             setError(err.message);
-            console.error('Error creating post:', err);
+            console.error("Error creating post:", err);
             setSubmitting(false);
         }
     };
+
     return (
         <div className="container mt-5">
             <h2 className="mb-4">Create New Blog Post</h2>
+
             {error && (
                 <div className="alert alert-danger" role="alert">
                     Error: {error}
                 </div>
             )}
+
             <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                     <label htmlFor="title" className="form-label">Title</label>
@@ -66,6 +77,7 @@ export default function CreatePostPage() {
                         required
                     />
                 </div>
+
                 <div className="mb-3">
                     <label htmlFor="content" className="form-label">Content</label>
                     <textarea
@@ -78,6 +90,7 @@ export default function CreatePostPage() {
                         required
                     ></textarea>
                 </div>
+
                 <div className="mb-3">
                     <label htmlFor="author" className="form-label">Author</label>
                     <input
@@ -91,12 +104,9 @@ export default function CreatePostPage() {
                         readOnly
                     />
                 </div>
-                <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={submitting}
-                >
-                    {submitting ? 'Creating Post...' : 'Create Post'}
+
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                    {submitting ? "Creating Post..." : "Create Post"}
                 </button>
             </form>
         </div>
